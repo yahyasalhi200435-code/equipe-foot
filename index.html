@@ -1,783 +1,389 @@
 <!DOCTYPE html>
 <html lang="fr" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Feuille de Match - Réservation des Postes</title>
-    <!-- Tailwind CSS via CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Plus Jakarta Sans', 'sans-serif'],
-                    },
-                    colors: {
-                        pitch: {
-                            light: '#10b981',
-                            DEFAULT: '#059669',
-                            dark: '#047857',
-                            deep: '#064e3b'
-                        }
-                    }
-                }
-            }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Feuille de Match - Réservation des Postes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Plus Jakarta Sans', 'sans-serif'] },
+          colors: { pitch: { light: '#10b981', DEFAULT: '#059669', dark: '#047857', deep: '#064e3b' } }
         }
-    </script>
-
-    <style>
-        /* Effet de bandes de pelouse réaliste */
-        .pitch-grass {
-            background: repeating-linear-gradient(
-                180deg,
-                #0b7a53 0px,
-                #0b7a53 45px,
-                #0e8c60 45px,
-                #0e8c60 90px
-            );
-            box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.35);
-        }
-
-        /* Animations douces pour les maillots / badges */
-        .slot-card {
-            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-            -webkit-tap-highlight-color: transparent;
-        }
-        .slot-card:active {
-            transform: scale(0.93);
-        }
-        @media (hover: hover) {
-            .slot-card:hover {
-                transform: translateY(-3px) scale(1.03);
-            }
-        }
-
-        /* Animation de pulse subtil pour les places libres */
-        @keyframes soft-pulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.35); }
-            50% { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0); }
-        }
-        .slot-empty-pulse {
-            animation: soft-pulse 2.4s infinite;
-        }
-
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0f172a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #334155;
-            border-radius: 3px;
-        }
-    </style>
+      }
+    }
+  </script>
+  <style>
+    .pitch-grass {
+      background: repeating-linear-gradient(180deg, #0b7a53 0px, #0b7a53 45px, #0e8c60 45px, #0e8c60 90px);
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.35);
+    }
+    .slot-card { transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); -webkit-tap-highlight-color: transparent; }
+    .slot-card:active { transform: scale(0.93); }
+    @media (hover: hover) { .slot-card:hover { transform: translateY(-3px) scale(1.03); } }
+    @keyframes soft-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0); }
+    }
+    .slot-empty-pulse { animation: soft-pulse 2.4s infinite; }
+  </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-emerald-500 selection:text-white pb-12">
-
-    <!-- Conteneur Principal -->
-    <div class="max-w-lg mx-auto px-3 sm:px-4 pt-4 sm:pt-6">
-
-        <!-- EN-TÊTE & BANNIÈRE DE STATUT -->
-        <header class="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-4 shadow-xl mb-4">
-            <div class="flex items-start justify-between gap-3">
-                <div>
-                    <div class="flex items-center gap-2 mb-1">
-                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <circle cx="12" cy="12" r="9"></circle>
-                                <path d="M12 3a9 9 0 0 0 0 18M3 12h18M7.5 4.5l4.5 4.5 4.5-4.5M7.5 19.5l4.5-4.5 4.5 4.5"></path>
-                            </svg>
-                        </span>
-                        <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white">
-                            Feuille de Match
-                        </h1>
-                    </div>
-                    <!-- Infos du match (Date, Heure, Lieu) -->
-                    <div id="match-info-display" class="text-xs sm:text-sm text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
-                        <span class="flex items-center gap-1">
-                            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-                            <span id="display-date">Vendredi • 20h00</span>
-                        </span>
-                        <span class="flex items-center gap-1">
-                            <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                            <span id="display-location">Terrain Synthétique</span>
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Bouton Admin / Nouveau match -->
-                <button onclick="openAdminModal()" title="Modifier le match / Réinitialiser" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                    </svg>
-                </button>
-            </div>
-
-            <!-- Barre de progression & Statut -->
-            <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-3">
-                <div class="flex-1">
-                    <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
-                        <span id="counter-text" class="text-slate-300">0 / 9 places réservées</span>
-                        <span id="sync-indicator" class="text-[11px] font-medium text-emerald-400 flex items-center gap-1">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            En direct
-                        </span>
-                    </div>
-                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                        <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
-                    </div>
-                </div>
-
-                <!-- Badge de statut -->
-                <div id="status-badge" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                    Inscriptions ouvertes
-                </div>
-            </div>
-        </header>
-
-        <!-- TERRAIN DE FOOTBALL INTERACTIF (8 TITULAIRES : 1-3-2-2) -->
-        <section class="relative w-full pitch-grass rounded-3xl border-[3px] border-white/75 shadow-2xl overflow-hidden px-2 sm:px-4 py-6 select-none">
-            
-            <!-- Lignes du terrain (SVG en arrière-plan pour netteté parfaite) -->
-            <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-65" preserveAspectRatio="none" viewBox="0 0 400 600">
-                <!-- Ligne médiane -->
-                <line x1="0" y1="300" x2="400" y2="300" stroke="white" stroke-width="2.5"/>
-                <!-- Rond central -->
-                <circle cx="200" cy="300" r="52" fill="none" stroke="white" stroke-width="2.5"/>
-                <circle cx="200" cy="300" r="4" fill="white"/>
-                
-                <!-- Surface de réparation HAUT (Attaque) -->
-                <rect x="90" y="0" width="220" height="82" fill="none" stroke="white" stroke-width="2.5"/>
-                <rect x="145" y="0" width="110" height="32" fill="none" stroke="white" stroke-width="2.5"/>
-                <path d="M 160 82 A 45 45 0 0 0 240 82" fill="none" stroke="white" stroke-width="2.5"/>
-
-                <!-- Surface de réparation BAS (Gardien) -->
-                <rect x="90" y="518" width="220" height="82" fill="none" stroke="white" stroke-width="2.5"/>
-                <rect x="145" y="568" width="110" height="32" fill="none" stroke="white" stroke-width="2.5"/>
-                <path d="M 160 518 A 45 45 0 0 1 240 518" fill="none" stroke="white" stroke-width="2.5"/>
-
-                <!-- Corners -->
-                <path d="M 0 16 A 16 16 0 0 0 16 0" fill="none" stroke="white" stroke-width="2"/>
-                <path d="M 384 0 A 16 16 0 0 0 400 16" fill="none" stroke="white" stroke-width="2"/>
-                <path d="M 0 584 A 16 16 0 0 1 16 600" fill="none" stroke="white" stroke-width="2"/>
-                <path d="M 384 600 A 16 16 0 0 1 400 584" fill="none" stroke="white" stroke-width="2"/>
-            </svg>
-
-            <!-- Couches des Joueurs (8 Titulaires) -->
-            <div class="relative z-10 flex flex-col justify-between min-h-[470px] sm:min-h-[520px] py-2">
-                
-                <!-- LIGNE 1 : ATTAQUE (2 joueurs) -->
-                <div class="flex flex-col items-center">
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-white/80 bg-black/25 backdrop-blur-sm px-2.5 py-0.5 rounded-full mb-2">Attaque</span>
-                    <div class="flex justify-center items-center gap-8 sm:gap-14 w-full" id="line-att">
-                        <!-- Injecté via JS -->
-                    </div>
-                </div>
-
-                <!-- LIGNE 2 : MILIEU (2 joueurs) -->
-                <div class="flex flex-col items-center">
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-white/80 bg-black/25 backdrop-blur-sm px-2.5 py-0.5 rounded-full mb-2">Milieu</span>
-                    <div class="flex justify-center items-center gap-10 sm:gap-16 w-full" id="line-mid">
-                        <!-- Injecté via JS -->
-                    </div>
-                </div>
-
-                <!-- LIGNE 3 : DÉFENSE (3 joueurs) -->
-                <div class="flex flex-col items-center">
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-white/80 bg-black/25 backdrop-blur-sm px-2.5 py-0.5 rounded-full mb-2">Défense</span>
-                    <div class="flex justify-between sm:justify-around items-center px-1 sm:px-4 w-full" id="line-def">
-                        <!-- Injecté via JS -->
-                    </div>
-                </div>
-
-                <!-- LIGNE 4 : GARDIEN (1 joueur) -->
-                <div class="flex flex-col items-center pt-1">
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-white/80 bg-black/25 backdrop-blur-sm px-2.5 py-0.5 rounded-full mb-2">Gardien</span>
-                    <div class="flex justify-center w-full" id="line-gk">
-                        <!-- Injecté via JS -->
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- ZONE REMPLAÇANT (CHANGEMENT - 1 PLACE) -->
-        <section class="mt-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg">
-            <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                    <h2 class="font-display font-bold text-sm text-white uppercase tracking-wide">Remplaçant (Changement)</h2>
-                </div>
-                <span class="text-[11px] font-medium text-slate-400">1 place</span>
-            </div>
-            <div id="sub-slot-container">
-                <!-- Injecté via JS -->
-            </div>
-        </section>
-
-        <!-- RÉCAPITULATIF EN LISTE (Idéal pour capture d'écran Instagram) -->
-        <section class="mt-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg">
-            <div class="flex items-center justify-between mb-3">
-                <h2 class="font-display font-bold text-sm text-white uppercase tracking-wide flex items-center gap-2">
-                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-                    Liste des inscrits
-                </h2>
-                <button onclick="copySummaryToClipboard()" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 transition">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-                    Copier
-                </button>
-            </div>
-            <div id="summary-list" class="space-y-1.5 text-sm">
-                <!-- Injecté via JS -->
-            </div>
-        </section>
-
-        <!-- Pied de page -->
-        <footer class="mt-6 text-center text-xs text-slate-500">
-            Appuyez sur une place libre sur le terrain pour réserver votre poste.
-        </footer>
-    </div>
-
-    <!-- MODALE DE RÉSERVATION / LIBÉRATION DE PLACE -->
-    <div id="slot-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl transform transition-all">
-            <div class="flex items-center justify-between mb-4">
-                <div>
-                    <span id="modal-slot-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 mb-1">
-                        POSTE
-                    </span>
-                    <h3 id="modal-title" class="font-display font-bold text-lg text-white">Réserver la place</h3>
-                </div>
-                <button onclick="closeSlotModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-
-            <!-- Formulaire : Si la place est LIBRE -->
-            <form id="reserve-form" onsubmit="handleReserveSubmit(event)" class="hidden">
-                <label for="player-name-input" class="block text-xs font-semibold text-slate-300 mb-2">
-                    Votre prénom ou pseudo Instagram
-                </label>
-                <input 
-                    type="text" 
-                    id="player-name-input" 
-                    maxlength="20"
-                    placeholder="Ex : Yacine / @yacine.dz"
-                    required
-                    autocomplete="off"
-                    class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent text-sm font-medium"
-                >
-                <div class="flex gap-2.5 mt-5">
-                    <button type="button" onclick="closeSlotModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
-                        Annuler
-                    </button>
-                    <button type="submit" id="btn-confirm-reserve" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-900/50 transition">
-                        Confirmer
-                    </button>
-                </div>
-            </form>
-
-            <!-- Vue : Si la place est DÉJÀ RÉSERVÉE -->
-            <div id="occupied-view" class="hidden">
-                <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-center mb-5">
-                    <p class="text-xs text-slate-400 mb-1">Place réservée par</p>
-                    <p id="occupied-player-name" class="text-xl font-display font-extrabold text-white"></p>
-                </div>
-                <p class="text-xs text-slate-400 text-center mb-4">
-                    Un empêchement ? Libérez cette place pour qu'un autre joueur puisse la prendre.
-                </p>
-                <div class="flex gap-2.5">
-                    <button type="button" onclick="closeSlotModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
-                        Fermer
-                    </button>
-                    <button type="button" onclick="handleReleaseSlot()" id="btn-release-slot" class="flex-1 py-2.5 px-4 rounded-xl bg-red-600/90 hover:bg-red-500 text-white font-bold text-sm transition">
-                        Libérer la place
-                    </button>
-                </div>
-            </div>
+  <div class="max-w-lg mx-auto px-3 sm:px-4 pt-4 sm:pt-6">
+    <header class="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-4 shadow-xl mb-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400">⚽</span>
+            <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white">Feuille de Match</h1>
+          </div>
+          <div id="match-info-display" class="text-xs sm:text-sm text-slate-300 flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
+            <span id="display-date">Vendredi • 20h00</span>
+            <span id="display-location">Terrain Synthétique</span>
+          </div>
         </div>
-    </div>
-
-    <!-- MODALE ADMIN (NOUVEAU MATCH / RÉINITIALISER) -->
-    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="font-display font-bold text-lg text-white">Paramètres du match</h3>
-                <button onclick="closeAdminModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-
-            <form onsubmit="handleUpdateMatchInfo(event)" class="space-y-3">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Date et heure</label>
-                    <input type="text" id="admin-date-input" maxlength="35" placeholder="Ex: Vendredi • 20h00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Lieu / Terrain</label>
-                    <input type="text" id="admin-location-input" maxlength="35" placeholder="Ex: Stade Communal" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                </div>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
-                    Enregistrer les infos
-                </button>
-            </form>
-
-            <div class="mt-5 pt-4 border-t border-slate-800">
-                <p class="text-xs text-slate-400 mb-3">Pour organiser un nouveau match, videz toutes les réservations d'un coup :</p>
-                <div id="reset-step-1">
-                    <button type="button" onclick="showResetConfirm()" class="w-full py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 font-bold text-sm transition">
-                        Nouveau match / Réinitialiser
-                    </button>
-                </div>
-                <div id="reset-step-2" class="hidden space-y-2">
-                    <p class="text-xs font-bold text-red-400 text-center">Êtes-vous sûr de tout effacer ?</p>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="hideResetConfirm()" class="flex-1 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold">Annuler</button>
-                        <button type="button" onclick="handleResetMatch()" class="flex-1 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold">Oui, tout vider</button>
-                    </div>
-                </div>
-            </div>
+        <button onclick="openAdminModal()" title="Modifier le match / Réinitialiser" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition shrink-0">⚙️</button>
+      </div>
+      <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-3">
+        <div class="flex-1">
+          <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+            <span id="counter-text" class="text-slate-300">0 / 9 places réservées</span>
+            <span id="sync-indicator" class="text-[11px] font-medium text-amber-400 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Connexion...
+            </span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
         </div>
-    </div>
-
-    <!-- TOAST DE NOTIFICATION -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
-        <div id="toast-content" class="bg-slate-800 border border-slate-700 text-white px-4 py-2.5 rounded-full shadow-2xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap">
-            <span id="toast-icon">✅</span>
-            <span id="toast-message">Action effectuée</span>
+        <div id="status-badge" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+          Inscriptions ouvertes
         </div>
+      </div>
+    </header>
+
+    <section class="relative w-full pitch-grass rounded-3xl border-[3px] border-white/75 shadow-2xl overflow-hidden px-2 sm:px-4 py-6 select-none">
+      <div class="relative z-10 flex flex-col justify-between min-h-[470px] sm:min-h-[520px] py-2">
+        <div class="flex flex-col items-center">
+          <span class="text-[10px] font-bold uppercase tracking-widest text-white/80 bg-black/25 px-2.5 py-0.5 rounded-full mb-2">Attaque</span>
+          <div class="flex justify-center items-center gap-8 sm:gap-14 w-full" id="line-att"></div>
+        </div>
+        <div class="flex flex-col items-center">
+          <span class="text-[10px] font-bold uppercase tracking-widest text-white/80 bg-black/25 px-2.5 py-0.5 rounded-full mb-2">Milieu</span>
+          <div class="flex justify-center items-center gap-10 sm:gap-16 w-full" id="line-mid"></div>
+        </div>
+        <div class="flex flex-col items-center">
+          <span class="text-[10px] font-bold uppercase tracking-widest text-white/80 bg-black/25 px-2.5 py-0.5 rounded-full mb-2">Défense</span>
+          <div class="flex justify-between sm:justify-around items-center px-1 sm:px-4 w-full" id="line-def"></div>
+        </div>
+        <div class="flex flex-col items-center pt-1">
+          <span class="text-[10px] font-bold uppercase tracking-widest text-white/80 bg-black/25 px-2.5 py-0.5 rounded-full mb-2">Gardien</span>
+          <div class="flex justify-center w-full" id="line-gk"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mt-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-display font-bold text-sm text-white uppercase tracking-wide">Remplaçant (Changement)</h2>
+        <span class="text-[11px] font-medium text-slate-400">1 place</span>
+      </div>
+      <div id="sub-slot-container"></div>
+    </section>
+
+    <section class="mt-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-display font-bold text-sm text-white uppercase tracking-wide">Liste des inscrits</h2>
+        <button onclick="copySummaryToClipboard()" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 px-2.5 py-1 rounded-lg bg-emerald-500/10">Copier</button>
+      </div>
+      <div id="summary-list" class="space-y-1.5 text-sm"></div>
+    </section>
+  </div>
+
+  <!-- MODALE RÉSERVATION -->
+  <div id="slot-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span id="modal-slot-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 mb-1">POSTE</span>
+          <h3 id="modal-title" class="font-display font-bold text-lg text-white">Réserver la place</h3>
+        </div>
+        <button onclick="closeSlotModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+      <form id="reserve-form" onsubmit="handleReserveSubmit(event)" class="hidden">
+        <input type="text" id="player-name-input" maxlength="20" placeholder="Ex : Yacine / @yacine.dz" required autocomplete="off" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm">
+        <div class="flex gap-2.5 mt-5">
+          <button type="button" onclick="closeSlotModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 text-slate-200 font-semibold text-sm">Annuler</button>
+          <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 text-white font-bold text-sm">Confirmer</button>
+        </div>
+      </form>
+      <div id="occupied-view" class="hidden">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-center mb-5">
+          <p class="text-xs text-slate-400 mb-1">Place réservée par</p>
+          <p id="occupied-player-name" class="text-xl font-display font-extrabold text-white"></p>
+        </div>
+        <div class="flex gap-2.5">
+          <button type="button" onclick="closeSlotModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 text-slate-200 font-semibold text-sm">Fermer</button>
+          <button type="button" onclick="handleReleaseSlot()" class="flex-1 py-2.5 px-4 rounded-xl bg-red-600 text-white font-bold text-sm">Libérer</button>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <!-- LOGIQUE FIREBASE & APPLICATION -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <!-- MODALE ADMIN -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display font-bold text-lg text-white">Paramètres du match</h3>
+        <button onclick="closeAdminModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="handleUpdateMatchInfo(event)" class="space-y-3">
+        <input type="text" id="admin-date-input" maxlength="35" placeholder="Ex: Vendredi • 20h00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm">
+        <input type="text" id="admin-location-input" maxlength="35" placeholder="Ex: Stade Communal" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm">
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm">Enregistrer les infos</button>
+      </form>
+      <div class="mt-5 pt-4 border-t border-slate-800">
+        <button type="button" onclick="handleResetMatch()" class="w-full py-2.5 rounded-xl bg-red-600 text-white font-bold text-sm">Nouveau match / Tout vider</button>
+      </div>
+    </div>
+  </div>
 
-        // Définition exacte des 9 postes (8 titulaires + 1 remplaçant)
-        const SLOTS = [
-            { id: 'gk',   code: 'GB',    label: 'Gardien',     category: 'Gardien',    line: 'gk',  color: 'amber' },
-            { id: 'def1', code: 'DEF 1', label: 'Défenseur G', category: 'Défense',    line: 'def', color: 'blue' },
-            { id: 'def2', code: 'DEF 2', label: 'Défenseur C', category: 'Défense',    line: 'def', color: 'blue' },
-            { id: 'def3', code: 'DEF 3', label: 'Défenseur D', category: 'Défense',    line: 'def', color: 'blue' },
-            { id: 'mid1', code: 'MIL 1', label: 'Milieu G',    category: 'Milieu',     line: 'mid', color: 'emerald' },
-            { id: 'mid2', code: 'MIL 2', label: 'Milieu D',    category: 'Milieu',     line: 'mid', color: 'emerald' },
-            { id: 'att1', code: 'ATT 1', label: 'Attaquant G', category: 'Attaque',    line: 'att', color: 'rose' },
-            { id: 'att2', code: 'ATT 2', label: 'Attaquant D', category: 'Attaque',    line: 'att', color: 'rose' },
-            { id: 'sub1', code: 'REM',   label: 'Remplaçant',  category: 'Remplaçant', line: 'sub', color: 'slate' }
-        ];
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+    <div class="bg-slate-800 border border-slate-700 text-white px-4 py-2.5 rounded-full shadow-2xl text-xs font-semibold flex items-center gap-2">
+      <span id="toast-icon">✅</span>
+      <span id="toast-message">Action effectuée</span>
+    </div>
+  </div>
 
-        // État local de l'application
-        let state = {
-            date: "Vendredi • 20h00",
-            location: "Terrain Synthétique",
-            players: {} // Ex: { gk: "Karim", def1: "Amine" }
-        };
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
-        let activeSlotId = null;
-        let db = null;
-        let docRef = null;
-        let currentUser = null;
-        let isCloudActive = false;
+    const firebaseConfig = {
+      apiKey: "AIzaSyBqS1ICMlXfF7k-xhLdD3XgmVaQmWntl0w",
+      authDomain: "equip-foot.firebaseapp.com",
+      databaseURL: "https://equip-foot-default-rtdb.firebaseio.com",
+      projectId: "equip-foot",
+      storageBucket: "equip-foot.firebasestorage.app",
+      messagingSenderId: "877261273204",
+      appId: "1:877261273204:web:db5377ead0bb4442027921",
+      measurementId: "G-2CPTW03J3M"
+    };
 
-        // Initialisation de Firebase (si l'environnement fournit la configuration)
-        async function initApp() {
-            renderUI(); // Affichage immédiat
+    const SLOTS = [
+      { id: 'gk', code: 'GB', label: 'Gardien', category: 'Gardien', line: 'gk', color: 'amber' },
+      { id: 'def1', code: 'DEF 1', label: 'Défenseur G', category: 'Défense', line: 'def', color: 'blue' },
+      { id: 'def2', code: 'DEF 2', label: 'Défenseur C', category: 'Défense', line: 'def', color: 'blue' },
+      { id: 'def3', code: 'DEF 3', label: 'Défenseur D', category: 'Défense', line: 'def', color: 'blue' },
+      { id: 'mid1', code: 'MIL 1', label: 'Milieu G', category: 'Milieu', line: 'mid', color: 'emerald' },
+      { id: 'mid2', code: 'MIL 2', label: 'Milieu D', category: 'Milieu', line: 'mid', color: 'emerald' },
+      { id: 'att1', code: 'ATT 1', label: 'Attaquant G', category: 'Attaque', line: 'att', color: 'rose' },
+      { id: 'att2', code: 'ATT 2', label: 'Attaquant D', category: 'Attaque', line: 'att', color: 'rose' },
+      { id: 'sub1', code: 'REM', label: 'Remplaçant', category: 'Remplaçant', line: 'sub', color: 'slate' }
+    ];
 
-            try {
-                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                    const appId = typeof __app_id !== 'undefined' ? __app_id : 'football-team-app';
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    const app = initializeApp(firebaseConfig);
-                    db = getFirestore(app);
-                    const auth = getAuth(app);
+    let state = { date: "Vendredi • 20h00", location: "Terrain Synthétique", players: {} };
+    let activeSlotId = null;
 
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                        currentUser = cred.user;
-                    } else {
-                        const cred = await signInAnonymously(auth);
-                        currentUser = cred.user;
-                    }
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const matchRef = ref(db, "match_actuel");
 
-                    if (!currentUser) return;
+    function setSyncBadge(online, text) {
+      const el = document.getElementById('sync-indicator');
+      if (!el) return;
+      if (online) {
+        el.className = "text-[11px] font-medium text-emerald-400 flex items-center gap-1";
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> En direct`;
+      } else {
+        el.className = "text-[11px] font-medium text-amber-400 flex items-center gap-1";
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> ${text || 'Mode local'}`;
+      }
+    }
 
-                    // Chemin public strict conforme aux règles Firestore
-                    docRef = doc(db, 'artifacts', appId, 'public', 'data', 'lineups', 'current_match');
-                    isCloudActive = true;
-
-                    // Écoute en temps réel
-                    onSnapshot(docRef, (snapshot) => {
-                        if (snapshot.exists()) {
-                            const data = snapshot.data();
-                            state.date = data.date || "Vendredi • 20h00";
-                            state.location = data.location || "Terrain Synthétique";
-                            state.players = data.players || {};
-                        } else {
-                            // Initialiser le document s'il n'existe pas encore
-                            saveStateToCloud();
-                        }
-                        renderUI();
-                    }, (error) => {
-                        console.error("Erreur de synchronisation:", error);
-                        setSyncBadge(false);
-                    });
-
-                    setSyncBadge(true);
-                } else {
-                    // Mode démo autonome si déployé sans Firebase
-                    setSyncBadge(false, "Mode local");
-                }
-            } catch (err) {
-                console.error("Initialisation:", err);
-                setSyncBadge(false, "Mode local");
-            }
-        }
-
-        async function saveStateToCloud() {
-            if (!isCloudActive || !docRef || !currentUser) return;
-            try {
-                await setDoc(docRef, {
-                    date: state.date,
-                    location: state.location,
-                    players: state.players,
-                    updatedAt: Date.now()
-                }, { merge: true });
-            } catch (err) {
-                console.error("Erreur lors de la sauvegarde:", err);
-                showToast("Erreur de sauvegarde en direct", "⚠️");
-            }
-        }
-
-        function setSyncBadge(online, customText) {
-            const el = document.getElementById('sync-indicator');
-            if (!el) return;
-            if (online) {
-                el.className = "text-[11px] font-medium text-emerald-400 flex items-center gap-1";
-                el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> En direct`;
-            } else {
-                el.className = "text-[11px] font-medium text-amber-400 flex items-center gap-1";
-                el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> ${customText || 'Hors ligne'}`;
-            }
-        }
-
-        // Génération SVG de maillot réaliste
-        function getJerseySVG(isFilled, colorType) {
-            if (!isFilled) {
-                return `
-                    <svg class="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-md" viewBox="0 0 64 64" fill="none">
-                        <path d="M20 8L8 16L14 26L20 22V56H44V22L50 26L56 16L44 8C41 12 37 14 32 14C27 14 23 12 20 8Z" fill="rgba(15,23,42,0.55)" stroke="rgba(255,255,255,0.8)" stroke-width="2.5" stroke-dasharray="4 3" stroke-linejoin="round"/>
-                        <path d="M32 28V42M25 35H39" stroke="white" stroke-width="2.8" stroke-linecap="round"/>
-                    </svg>
-                `;
-            }
-
-            const fills = {
-                amber:   { main: '#f59e0b', collar: '#78350f', stroke: '#fef3c7' },
-                blue:    { main: '#2563eb', collar: '#1e3a8a', stroke: '#dbeafe' },
-                emerald: { main: '#059669', collar: '#064e3b', stroke: '#d1fae5' },
-                rose:    { main: '#e11d48', collar: '#881337', stroke: '#ffe4e6' },
-                slate:   { main: '#475569', collar: '#1e293b', stroke: '#f1f5f9' }
-            };
-            const c = fills[colorType] || fills.slate;
-
-            return `
-                <svg class="w-11 h-11 sm:w-12 sm:h-12 drop-shadow-lg" viewBox="0 0 64 64" fill="none">
-                    <path d="M20 8L8 16L14 26L20 22V56H44V22L50 26L56 16L44 8C41 12 37 14 32 14C27 14 23 12 20 8Z" fill="${c.main}" stroke="${c.stroke}" stroke-width="2" stroke-linejoin="round"/>
-                    <path d="M22 8C25 13 28 15 32 15C36 15 39 13 42 8" stroke="${c.collar}" stroke-width="3" stroke-linecap="round"/>
-                    <path d="M24 28L30 34L40 24" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
-                </svg>
-            `;
-        }
-
-        // Rendu complet de l'interface
-        function renderUI() {
-            // Infos match
-            document.getElementById('display-date').textContent = state.date;
-            document.getElementById('display-location').textContent = state.location;
-
-            // Compteur & Statut
-            const reservedCount = SLOTS.filter(s => state.players[s.id] && state.players[s.id].trim() !== '').length;
-            const totalSlots = SLOTS.length; // 9
-            const isFull = reservedCount >= totalSlots;
-
-            document.getElementById('counter-text').textContent = `${reservedCount} / ${totalSlots} places réservées`;
-            document.getElementById('progress-bar').style.width = `${(reservedCount / totalSlots) * 100}%`;
-
-            const badge = document.getElementById('status-badge');
-            const bar = document.getElementById('progress-bar');
-            if (isFull) {
-                badge.textContent = "ÉQUIPE COMPLÈTE";
-                badge.className = "shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 border border-amber-300";
-                bar.className = "h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-500";
-            } else {
-                badge.textContent = "Inscriptions ouvertes";
-                badge.className = "shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
-                bar.className = "h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500";
-            }
-
-            // Vider les lignes du terrain
-            ['att', 'mid', 'def', 'gk'].forEach(line => {
-                document.getElementById(`line-${line}`).innerHTML = '';
-            });
-
-            // Placer les 8 titulaires sur le terrain
-            SLOTS.filter(s => s.line !== 'sub').forEach(slot => {
-                const playerName = state.players[slot.id] || '';
-                const isFilled = Boolean(playerName);
-
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.onclick = () => openSlotModal(slot.id);
-                btn.className = `slot-card flex flex-col items-center group focus:outline-none w-24 sm:w-28`;
-
-                btn.innerHTML = `
-                    <div class="relative ${!isFilled ? 'slot-empty-pulse rounded-2xl' : ''}">
-                        ${getJerseySVG(isFilled, slot.color)}
-                    </div>
-                    <div class="mt-1 px-2 py-0.5 rounded-lg max-w-full truncate text-[11px] sm:text-xs font-bold shadow-md border ${
-                        isFilled 
-                            ? 'bg-slate-900/95 text-white border-white/25' 
-                            : 'bg-black/45 text-white/90 border-white/30 border-dashed'
-                    }">
-                        ${isFilled ? escapeHTML(playerName) : slot.code}
-                    </div>
-                `;
-                document.getElementById(`line-${slot.line}`).appendChild(btn);
-            });
-
-            // Placer le Remplaçant (Changement)
-            const subSlot = SLOTS.find(s => s.id === 'sub1');
-            const subPlayer = state.players[subSlot.id] || '';
-            const subFilled = Boolean(subPlayer);
-            const subContainer = document.getElementById('sub-slot-container');
-            subContainer.innerHTML = `
-                <button type="button" onclick="openSlotModal('sub1')" class="slot-card w-full flex items-center justify-between p-3 rounded-xl border transition ${
-                    subFilled 
-                        ? 'bg-slate-800/80 border-amber-500/40 hover:border-amber-400' 
-                        : 'bg-slate-950/60 border-dashed border-slate-700 hover:border-emerald-500/60'
-                }">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-xs ${
-                            subFilled ? 'bg-amber-500/20 text-amber-400' : 'bg-slate-800 text-slate-400'
-                        }">
-                            REM
-                        </div>
-                        <div class="text-left">
-                            <div class="text-xs font-semibold text-slate-400">Changement</div>
-                            <div class="text-sm font-bold ${subFilled ? 'text-white' : 'text-slate-500 italic'}">
-                                ${subFilled ? escapeHTML(subPlayer) : 'Place disponible — Appuyer pour réserver'}
-                            </div>
-                        </div>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${
-                        subFilled ? 'bg-slate-700 text-slate-200' : 'bg-emerald-500/15 text-emerald-400'
-                    }">
-                        ${subFilled ? 'Voir' : 'Réserver'}
-                    </span>
-                </button>
-            `;
-
-            // Rendu de la liste récapitulative
-            const summaryList = document.getElementById('summary-list');
-            summaryList.innerHTML = SLOTS.map(slot => {
-                const name = state.players[slot.id] || '';
-                const filled = Boolean(name);
-                return `
-                    <div onclick="openSlotModal('${slot.id}')" class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/70 border border-slate-800/80 cursor-pointer hover:border-slate-600 transition">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-12 text-center py-0.5 rounded-md text-[10px] font-extrabold ${
-                                slot.color === 'amber' ? 'bg-amber-500/20 text-amber-400' :
-                                slot.color === 'blue' ? 'bg-blue-500/20 text-blue-400' :
-                                slot.color === 'emerald' ? 'bg-emerald-500/20 text-emerald-400' :
-                                slot.color === 'rose' ? 'bg-rose-500/20 text-rose-400' :
-                                'bg-slate-700 text-slate-300'
-                            }">${slot.code}</span>
-                            <span class="text-xs text-slate-400 hidden sm:inline">${slot.label}</span>
-                        </div>
-                        <span class="text-xs font-bold ${filled ? 'text-white' : 'text-slate-600 italic'}">
-                            ${filled ? escapeHTML(name) : 'Disponible'}
-                        </span>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // Protection XSS
-        function escapeHTML(str) {
-            return str.replace(/[&<>'"]/g, tag => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-            }[tag] || tag));
-        }
-
-        // Modale de poste
-        window.openSlotModal = function(slotId) {
-            activeSlotId = slotId;
-            const slot = SLOTS.find(s => s.id === slotId);
-            const playerName = state.players[slotId] || '';
-            const modal = document.getElementById('slot-modal');
-
-            document.getElementById('modal-slot-badge').textContent = `${slot.code} • ${slot.category}`;
-
-            if (playerName) {
-                document.getElementById('modal-title').textContent = 'Place réservée';
-                document.getElementById('occupied-player-name').textContent = playerName;
-                document.getElementById('reserve-form').classList.add('hidden');
-                document.getElementById('occupied-view').classList.remove('hidden');
-            } else {
-                document.getElementById('modal-title').textContent = 'Réserver ce poste';
-                document.getElementById('player-name-input').value = '';
-                document.getElementById('occupied-view').classList.add('hidden');
-                document.getElementById('reserve-form').classList.remove('hidden');
-                setTimeout(() => document.getElementById('player-name-input').focus(), 100);
-            }
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        };
-
-        window.closeSlotModal = function() {
-            const modal = document.getElementById('slot-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            activeSlotId = null;
-        };
-
-        // Réserver une place
-        window.handleReserveSubmit = async function(e) {
-            e.preventDefault();
-            if (!activeSlotId) return;
-            const input = document.getElementById('player-name-input');
-            const name = input.value.trim();
-            if (!name) return;
-
-            state.players[activeSlotId] = name;
-            renderUI();
-            closeSlotModal();
-            showToast(`Place réservée pour ${name} !`, '⚽');
-            await saveStateToCloud();
-        };
-
-        // Libérer une place
-        window.handleReleaseSlot = async function() {
-            if (!activeSlotId) return;
-            const oldName = state.players[activeSlotId];
-            delete state.players[activeSlotId];
-            renderUI();
-            closeSlotModal();
-            showToast(`Place libérée (${oldName})`, '🔓');
-            await saveStateToCloud();
-        };
-
-        // Modale Admin
-        window.openAdminModal = function() {
-            document.getElementById('admin-date-input').value = state.date;
-            document.getElementById('admin-location-input').value = state.location;
-            hideResetConfirm();
-            const modal = document.getElementById('admin-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        };
-
-        window.closeAdminModal = function() {
-            const modal = document.getElementById('admin-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        };
-
-        window.handleUpdateMatchInfo = async function(e) {
-            e.preventDefault();
-            state.date = document.getElementById('admin-date-input').value.trim() || "Date à définir";
-            state.location = document.getElementById('admin-location-input').value.trim() || "Terrain à définir";
-            renderUI();
-            closeAdminModal();
-            showToast("Infos du match mises à jour", "📅");
-            await saveStateToCloud();
-        };
-
-        window.showResetConfirm = function() {
-            document.getElementById('reset-step-1').classList.add('hidden');
-            document.getElementById('reset-step-2').classList.remove('hidden');
-        };
-
-        window.hideResetConfirm = function() {
-            document.getElementById('reset-step-2').classList.add('hidden');
-            document.getElementById('reset-step-1').classList.remove('hidden');
-        };
-
-        window.handleResetMatch = async function() {
-            state.players = {};
-            renderUI();
-            closeAdminModal();
-            showToast("Nouveau match : toutes les places sont libres !", "🔄");
-            await saveStateToCloud();
-        };
-
-        // Copier la liste pour WhatsApp / Instagram
-        window.copySummaryToClipboard = function() {
-            const lines = [
-                `⚽ FEUILLE DE MATCH`,
-                `📅 ${state.date} | 📍 ${state.location}`,
-                `─────────────────`
-            ];
-            SLOTS.forEach(slot => {
-                const name = state.players[slot.id] || 'Libre';
-                lines.push(`${slot.code} : ${name}`);
-            });
-            const reserved = SLOTS.filter(s => state.players[s.id]).length;
-            lines.push(`─────────────────`);
-            lines.push(reserved === 9 ? `🔥 ÉQUIPE COMPLÈTE (9/9)` : `👉 ${reserved}/9 réservées`);
-
-            const text = lines.join('\n');
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast("Liste copiée pour Instagram / WhatsApp !", "📋");
-            } catch (err) {
-                showToast("Impossible de copier", "⚠️");
-            }
-            document.body.removeChild(textarea);
-        };
-
-        // Toast notification
-        let toastTimer = null;
-        function showToast(message, icon = '✅') {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-message').textContent = message;
-            document.getElementById('toast-icon').textContent = icon;
-            toast.classList.remove('opacity-0', 'translate-y-2');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-            }, 2600);
-        }
-
-        // Fermer les modales en cliquant à l'extérieur
-        document.getElementById('slot-modal').addEventListener('click', (e) => {
-            if (e.target.id === 'slot-modal') closeSlotModal();
+    async function saveStateToCloud() {
+      try {
+        await set(matchRef, {
+          date: state.date,
+          location: state.location,
+          players: state.players || {},
+          updatedAt: Date.now()
         });
-        document.getElementById('admin-modal').addEventListener('click', (e) => {
-            if (e.target.id === 'admin-modal') closeAdminModal();
-        });
+      } catch (err) {
+        console.error(err);
+        setSyncBadge(false, "Erreur écriture");
+        showToast("Erreur de synchro Firebase", "⚠️");
+      }
+    }
 
-        // Démarrer
-        window.addEventListener('load', initApp);
-    </script>
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag]));
+    }
+
+    function renderUI() {
+      document.getElementById('display-date').textContent = state.date;
+      document.getElementById('display-location').textContent = state.location;
+
+      const reservedCount = SLOTS.filter(s => state.players && state.players[s.id] && String(state.players[s.id]).trim() !== '').length;
+      const totalSlots = SLOTS.length;
+      document.getElementById('counter-text').textContent = `${reservedCount} / ${totalSlots} places réservées`;
+      document.getElementById('progress-bar').style.width = `${(reservedCount / totalSlots) * 100}%`;
+
+      ['att', 'mid', 'def', 'gk'].forEach(line => { document.getElementById(`line-${line}`).innerHTML = ''; });
+
+      SLOTS.filter(s => s.line !== 'sub').forEach(slot => {
+        const name = (state.players && state.players[slot.id]) || '';
+        const isFilled = Boolean(name);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => openSlotModal(slot.id);
+        btn.className = "slot-card flex flex-col items-center w-24 sm:w-28";
+        btn.innerHTML = `
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold text-xs border-2 ${isFilled ? 'bg-emerald-600 border-white text-white' : 'bg-slate-900/70 border-dashed border-white/70 text-white slot-empty-pulse'}">${isFilled ? '✓' : '+'}</div>
+          <div class="mt-1 px-2 py-0.5 rounded-lg max-w-full truncate text-[11px] font-bold border ${isFilled ? 'bg-slate-900/95 text-white border-white/25' : 'bg-black/45 text-white/90 border-white/30'}">${isFilled ? escapeHTML(name) : slot.code}</div>
+        `;
+        document.getElementById(`line-${slot.line}`).appendChild(btn);
+      });
+
+      const subName = (state.players && state.players.sub1) || '';
+      document.getElementById('sub-slot-container').innerHTML = `
+        <button type="button" onclick="openSlotModal('sub1')" class="w-full flex items-center justify-between p-3 rounded-xl border border-slate-700 bg-slate-950/60">
+          <span class="text-sm font-bold">${subName ? escapeHTML(subName) : 'Place disponible — Appuyer pour réserver'}</span>
+          <span class="text-xs text-emerald-400 font-bold">${subName ? 'Voir' : 'Réserver'}</span>
+        </button>
+      `;
+
+      document.getElementById('summary-list').innerHTML = SLOTS.map(slot => {
+        const name = (state.players && state.players[slot.id]) || '';
+        return `
+          <div onclick="openSlotModal('${slot.id}')" class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/70 border border-slate-800 cursor-pointer">
+            <span class="text-xs font-bold text-slate-300">${slot.code} • ${slot.label}</span>
+            <span class="text-xs font-bold ${name ? 'text-white' : 'text-slate-600 italic'}">${name ? escapeHTML(name) : 'Disponible'}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.openSlotModal = (slotId) => {
+      activeSlotId = slotId;
+      const slot = SLOTS.find(s => s.id === slotId);
+      const name = (state.players && state.players[slotId]) || '';
+      document.getElementById('modal-slot-badge').textContent = `${slot.code} • ${slot.category}`;
+      if (name) {
+        document.getElementById('modal-title').textContent = 'Place réservée';
+        document.getElementById('occupied-player-name').textContent = name;
+        document.getElementById('reserve-form').classList.add('hidden');
+        document.getElementById('occupied-view').classList.remove('hidden');
+      } else {
+        document.getElementById('modal-title').textContent = 'Réserver ce poste';
+        document.getElementById('player-name-input').value = '';
+        document.getElementById('occupied-view').classList.add('hidden');
+        document.getElementById('reserve-form').classList.remove('hidden');
+      }
+      const m = document.getElementById('slot-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    };
+
+    window.closeSlotModal = () => {
+      const m = document.getElementById('slot-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      activeSlotId = null;
+    };
+
+    window.handleReserveSubmit = async (e) => {
+      e.preventDefault();
+      if (!activeSlotId) return;
+      const name = document.getElementById('player-name-input').value.trim();
+      if (!name) return;
+      state.players = { ...(state.players || {}), [activeSlotId]: name };
+      renderUI();
+      closeSlotModal();
+      showToast(`Place réservée pour ${name} !`, '⚽');
+      await saveStateToCloud();
+    };
+
+    window.handleReleaseSlot = async () => {
+      if (!activeSlotId) return;
+      const nextPlayers = { ...(state.players || {}) };
+      delete nextPlayers[activeSlotId];
+      state.players = nextPlayers;
+      renderUI();
+      closeSlotModal();
+      showToast('Place libérée', '🔓');
+      await saveStateToCloud();
+    };
+
+    window.openAdminModal = () => {
+      document.getElementById('admin-date-input').value = state.date;
+      document.getElementById('admin-location-input').value = state.location;
+      const m = document.getElementById('admin-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    };
+
+    window.closeAdminModal = () => {
+      const m = document.getElementById('admin-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    };
+
+    window.handleUpdateMatchInfo = async (e) => {
+      e.preventDefault();
+      state.date = document.getElementById('admin-date-input').value.trim() || "Date à définir";
+      state.location = document.getElementById('admin-location-input').value.trim() || "Terrain à définir";
+      renderUI();
+      closeAdminModal();
+      showToast("Infos mises à jour", "📅");
+      await saveStateToCloud();
+    };
+
+    window.handleResetMatch = async () => {
+      state.players = {};
+      renderUI();
+      closeAdminModal();
+      showToast("Toutes les places sont libres", "🔄");
+      await saveStateToCloud();
+    };
+
+    window.copySummaryToClipboard = () => {
+      const lines = [`⚽ FEUILLE DE MATCH`, `📅 ${state.date} | 📍 ${state.location}`];
+      SLOTS.forEach(s => lines.push(`${s.code} : ${(state.players && state.players[s.id]) || 'Libre'}`));
+      navigator.clipboard?.writeText(lines.join('\n')).then(() => showToast("Liste copiée !", "📋"));
+    };
+
+    let toastTimer = null;
+    function showToast(message, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-2'), 2600);
+    }
+
+    renderUI();
+    onValue(matchRef, (snapshot) => {
+      const val = snapshot.val();
+      if (val) {
+        state = {
+          date: val.date || "Vendredi • 20h00",
+          location: val.location || "Terrain Synthétique",
+          players: val.players || {}
+        };
+      } else {
+        saveStateToCloud();
+      }
+      setSyncBadge(true);
+      renderUI();
+    }, (err) => {
+      console.error(err);
+      setSyncBadge(false, "Règles bloquées");
+    });
+  </script>
 </body>
 </html>
