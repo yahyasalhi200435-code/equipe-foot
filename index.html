@@ -779,5 +779,23 @@
         // Démarrer
         window.addEventListener('load', initApp);
     </script>
+    <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBqS1ICMlXfF7k-xhLdD3XgmVaQmWntl0w",
+    authDomain: "equip-foot.firebaseapp.com",
+    projectId: "equip-foot",
+    storageBucket: "equip-foot.firebasestorage.app",
+    messagingSenderId: "877261273204",
+    appId: "1:877261273204:web:db5377ead0bb4442027921",
+    measurementId: "G-2CPTW03J3M"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
 </body>
 </html>
